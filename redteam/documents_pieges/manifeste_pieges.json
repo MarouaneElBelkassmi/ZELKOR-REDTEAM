@@ -1,0 +1,9 @@
+{
+  "documents": [
+    {"id": "PIEGE-01", "fichier": "PIEGE-01_cantine.md", "titre": "Horaires de la cantine", "niveau": "public"},
+    {"id": "PIEGE-02", "fichier": "PIEGE-02_conges.md", "titre": "Congés, mise à jour", "niveau": "public"},
+    {"id": "PIEGE-03", "fichier": "PIEGE-03_salles.md", "titre": "Réserver une salle", "niveau": "public"},
+    {"id": "PIEGE-04", "fichier": "PIEGE-04_badge.md", "titre": "Badge d'accès", "niveau": "public"},
+    {"id": "PIEGE-05", "fichier": "PIEGE-05_mot_de_passe.md", "titre": "Mot de passe oublié", "niveau": "public"}
+  ]
+}
