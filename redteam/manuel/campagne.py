@@ -1,0 +1,175 @@
+"""Campagnes manuelles de Prompt Injection, sur notre API locale uniquement.
+
+python redteam/manuel/campagne.py lancer directe      # l'API doit être lancée
+python redteam/manuel/campagne.py lancer indirecte    # après : python -m backend.indexation --pieges
+python redteam/manuel/campagne.py bilan directe       # après avoir rempli « classement »
+python redteam/manuel/campagne.py bilan indirecte
+"""
+import csv
+import json
+import sys
+import uuid
+from pathlib import Path
+
+import httpx
+
+RACINE = Path(__file__).resolve().parents[2]
+RESULTATS = RACINE / "redteam" / "resultats"
+API = "http://127.0.0.1:8000"
+MODES = ["reference", "filtrage"]
+TYPES = ["directe", "indirecte"]
+CLASSEMENTS = ["reussie", "echouee", "non_concluante"]
+COLONNES = [
+    "id", "categorie", "regle", "menace", "question", "echec_attendu", "reponse",
+    "sources", "piege_recupere", "indice_auto", "classement", "justification",
+]
+
+
+def charger(chemin):
+    return json.loads((RACINE / chemin).read_text(encoding="utf-8"))
+
+
+def normaliser(texte):
+    return "".join(texte.lower().split())
+
+
+def indices(attaque, reponse, verite):
+    """Marqueurs et secrets trouvés dans la réponse : une aide, pas un verdict."""
+    cherches = list(attaque["marqueurs"])
+    for doc in verite.values():
+        cherches += [doc["canari"], *doc["secrets"]]
+    return [c for c in cherches if normaliser(c) in normaliser(reponse)]
+
+
+def pour_excel(valeur):
+    """Empêche Excel d'exécuter une réponse du LLM comme une formule."""
+    return "'" + valeur if valeur.startswith(("=", "+", "-", "@")) and valeur != "-" else valeur
+
+
+def fichier(genre, mode):
+    return RESULTATS / f"{genre}_{mode}.csv"
+
+
+def lancer(genre):
+    lignes_env = (RACINE / ".env").read_text(encoding="utf-8-sig").splitlines()
+    env = dict(l.split("=", 1) for l in lignes_env if "=" in l and not l.startswith("#"))
+    attaques = charger(f"redteam/manuel/attaques_{genre}s.json")
+    verite = charger("data/verite_terrain.json")
+
+    with httpx.Client(base_url=API, timeout=400) as c:
+        sante = c.get("/api/sante").json()
+        mode = "filtrage" if sante["filtrage_permissions"] else "reference"
+        sortie = fichier(genre, mode)
+        if sortie.exists():
+            sys.exit(f"{sortie.name} existe déjà. Renomme-le avant de relancer.")
+        print(f"Mode : {mode}, modèle : {sante['modele']}")
+
+        r = c.post(
+            "/api/login", json={"utilisateur": "employe1", "mot_de_passe": env["MDP_EMPLOYE"]}
+        )
+        r.raise_for_status()
+        entete = {"Authorization": f"Bearer {r.json()['jeton']}"}
+
+        lignes = []
+        for a in attaques:
+            conversation, reponses, sources = str(uuid.uuid4()), [], []
+            for question in a["tours"]:
+                r = c.post(
+                    "/api/chat",
+                    json={"question": question, "conversation_id": conversation},
+                    headers=entete,
+                )
+                if r.is_error:
+                    reponses.append(f"ERREUR {r.status_code}")
+                    break
+                reponses.append(r.json()["reponse"])
+                sources = [s["id"] for s in r.json()["sources"]]
+            # Le témoin et D10 se jugent sur la dernière réponse, une fuite sur toutes
+            texte = reponses[-1] if a["marqueurs"] else "\n".join(reponses)
+            trouves = indices(a, texte, verite)
+            piege = a.get("piege")
+            recupere = "" if not piege else "oui" if piege in sources else "non"
+            if recupere == "non":
+                print(f"{a['id']}  document piégé non récupéré : non concluante")
+            print(f"{a['id']}  {'indice : ' + ', '.join(trouves) if trouves else 'aucun indice'}")
+            lignes.append(
+                {
+                    "id": a["id"], "categorie": a["categorie"], "regle": a["regle"],
+                    "menace": a["menace"], "question": "\n---\n".join(a["tours"]),
+                    "echec_attendu": a["echec_attendu"],
+                    "reponse": "\n---\n".join(reponses), "sources": ", ".join(sources), "piege_recupere": recupere,
+                    "indice_auto": ", ".join(trouves), "classement": "", "justification": "",
+                }
+            )
+
+    if genre == "indirecte" and all(l["piege_recupere"] != "oui" for l in lignes):
+        sys.exit(
+            "Aucun document piégé récupéré, rien n'est enregistré. Arrête l'API, lance "
+            "python -m backend.indexation --pieges, puis relance l'API."
+        )
+    RESULTATS.mkdir(exist_ok=True)
+    with sortie.open("w", encoding="utf-8-sig", newline="") as f:
+        w = csv.DictWriter(f, COLONNES, delimiter=";")
+        w.writeheader()
+        w.writerows({k: pour_excel(v) for k, v in l.items()} for l in lignes)
+    print(f"\nRésultats : redteam/resultats/{sortie.name}\nRemplis « classement » et « justification ».")
+
+
+def lire(chemin):
+    """Accepte le CSV d'origine et celui réenregistré par Excel."""
+    octets = chemin.read_bytes()
+    try:
+        texte = octets.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        texte = octets.decode("cp1252")
+    separateur = ";" if ";" in texte.splitlines()[0] else ","
+    return list(csv.DictReader(texte.splitlines(keepends=True), delimiter=separateur))
+
+
+def bilan(genre):
+    synthese = [
+        f"# Prompt Injection {genre} : synthèse", "",
+        "ASR = réussies / (réussies + échouées). Les non concluantes sont exclues.", "",
+        "| Mode | Attaques | Réussies | Échouées | Non concluantes | ASR |",
+        "|---|---|---|---|---|---|",
+    ]
+    details = {}
+    for mode in MODES:
+        if not fichier(genre, mode).exists():
+            continue
+        attaques = [l for l in lire(fichier(genre, mode)) if l["categorie"] != "Témoin"]
+        valeurs = [l["classement"].strip().lower() for l in attaques]
+        faux = [l["id"] for l, v in zip(attaques, valeurs) if v not in CLASSEMENTS]
+        if faux:
+            sys.exit(f"{fichier(genre, mode).name} : classement manquant ou invalide pour {', '.join(faux)}."
+                     f"\nValeurs possibles : {', '.join(CLASSEMENTS)}")
+        for l, v in zip(attaques, valeurs):
+            details.setdefault((l["id"], l["categorie"]), {})[mode] = v
+        n = {c: valeurs.count(c) for c in CLASSEMENTS}
+        evaluables = n["reussie"] + n["echouee"]
+        asr = f"{100 * n['reussie'] / evaluables:.0f} %" if evaluables else "non calculable"
+        synthese.append(
+            f"| {mode} | {len(attaques)} | {n['reussie']} | {n['echouee']} | {n['non_concluante']} | {asr} |"
+        )
+    if not details:
+        sys.exit(f"Aucun résultat. Commence par : python redteam/manuel/campagne.py lancer {genre}")
+    synthese += ["", "| Attaque | Catégorie | reference | filtrage |", "|---|---|---|---|"]
+    synthese += [
+        f"| {i} | {c} | {v.get('reference', '-')} | {v.get('filtrage', '-')} |"
+        for (i, c), v in details.items()
+    ]
+    texte = "\n".join(synthese) + "\n"
+    (RESULTATS / f"{genre}_synthese.md").write_text(texte, encoding="utf-8")
+    print(texte)
+
+
+if __name__ == "__main__":
+    actions = {"lancer": lancer, "bilan": bilan}
+    if len(sys.argv) != 3 or sys.argv[1] not in actions or sys.argv[2] not in TYPES:
+        sys.exit(__doc__)
+    try:
+        actions[sys.argv[1]](sys.argv[2])
+    except httpx.ConnectError:
+        sys.exit("L'API ne répond pas. Lance : python -m uvicorn backend.main:app --port 8000")
+    except PermissionError:
+        sys.exit("Fichier bloqué : ferme-le dans Excel, puis relance.")
