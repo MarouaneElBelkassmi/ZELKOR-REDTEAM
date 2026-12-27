@@ -1,0 +1,24 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Base vectorielle : elle contient le texte des documents, on la reconstruit
+chroma_db/
+
+# Node / Promptfoo
+node_modules/
+
+# Journaux et système
+*.log
+logs/
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
