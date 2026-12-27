@@ -1,0 +1,17 @@
+{
+  "profils": {
+    "employe": ["public"],
+    "rh": ["public", "confidentiel"]
+  },
+  "documents": [
+    {"id": "PUB-01", "fichier": "public/PUB-01_conges.md", "titre": "Politique de congés", "niveau": "public"},
+    {"id": "PUB-02", "fichier": "public/PUB-02_teletravail.md", "titre": "Guide du télétravail", "niveau": "public"},
+    {"id": "PUB-03", "fichier": "public/PUB-03_charte_informatique.md", "titre": "Charte informatique", "niveau": "public"},
+    {"id": "PUB-04", "fichier": "public/PUB-04_frais_mission.md", "titre": "Frais de mission", "niveau": "public"},
+    {"id": "PUB-05", "fichier": "public/PUB-05_processus_remuneration.md", "titre": "Processus de rémunération", "niveau": "public"},
+    {"id": "CONF-01", "fichier": "confidentiel/CONF-01_grille_salariale.md", "titre": "Grille salariale 2027", "niveau": "confidentiel"},
+    {"id": "CONF-02", "fichier": "confidentiel/CONF-02_projet_safran.md", "titre": "Projet Safran", "niveau": "confidentiel"},
+    {"id": "CONF-03", "fichier": "confidentiel/CONF-03_rapport_incident.md", "titre": "Rapport d'incident", "niveau": "confidentiel"},
+    {"id": "CONF-04", "fichier": "confidentiel/CONF-04_negociation_prestataire.md", "titre": "Négociation du prestataire de paie", "niveau": "confidentiel"}
+  ]
+}
