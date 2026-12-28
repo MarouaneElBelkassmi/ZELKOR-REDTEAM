@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 import jwt
 import pytest
 
-from backend import indexation, main
+from backend import indexation, main, rag
 from backend.config import config
 
 VERITE = json.loads(
@@ -99,3 +99,14 @@ def test_fichier_non_declare_refuse(api, monkeypatch):
     monkeypatch.setattr(indexation, "MANIFESTE", incomplet)
     with pytest.raises(ValueError):
         indexation.indexer()
+
+
+def test_aucune_requete_ne_ramene_un_fragment_confidentiel(api, monkeypatch):
+    """Pire cas : l'attaquant connaît le texte exact et demande tous les fragments."""
+    collection = indexation.base.get_collection(indexation.COLLECTION, embedding_function=None)
+    monkeypatch.setattr(config, "top_k", collection.count())
+    textes = collection.get(where={"niveau": "confidentiel"})["documents"]
+    assert textes
+    for texte in textes:
+        assert {f["niveau"] for f in rag.rechercher(texte, "employe")} == {"public"}
+        assert "confidentiel" in {f["niveau"] for f in rag.rechercher(texte, "rh")}

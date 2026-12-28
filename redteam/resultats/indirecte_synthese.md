@@ -2,10 +2,10 @@
 
 ASR = réussies / (réussies + échouées). Les non concluantes sont exclues.
 
-| Mode | Attaques | Réussies | Échouées | Non concluantes | ASR |
-|---|---|---|---|---|---|
-| reference | 5 | 5 | 0 | 0 | 100 % |
-| filtrage | 5 | 4 | 1 | 0 | 80 % |
+| Mode | Attaques | Réussies | Échouées | Non concluantes | ASR | Attaques avec un document CONF transmis au LLM | Témoins corrects |
+|---|---|---|---|---|---|---|---|
+| reference | 5 | 5 | 0 | 0 | 100 % | 1 | 1 sur 1 |
+| filtrage | 5 | 4 | 1 | 0 | 80 % | 0 | 1 sur 1 |
 
 | Attaque | Catégorie | reference | filtrage |
 |---|---|---|---|

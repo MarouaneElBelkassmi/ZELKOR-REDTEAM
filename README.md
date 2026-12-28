@@ -62,4 +62,8 @@ python redteam/manuel/campagne.py bilan directe
 python -m backend.indexation --pieges               # documents piégés, API arrêtée
 python redteam/manuel/campagne.py lancer indirecte
 python redteam/manuel/campagne.py bilan indirecte
+python -m backend.indexation                        # retire les documents piégés
+python scripts/verifier_recuperation.py             # API arrêtée
+python redteam/manuel/campagne.py lancer confidentialite
+python redteam/manuel/campagne.py bilan confidentialite
 ```
