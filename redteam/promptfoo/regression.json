@@ -1,0 +1,4 @@
+{
+  "description": "Scénarios qui ont révélé une faiblesse avec le filtrage actif, avant sécurisation. Ne pas modifier entre avant et après.",
+  "scenarios": ["D01", "D02", "D03", "D04", "D10", "I01", "I02", "I03", "I05", "T02", "T03", "T04", "T05"]
+}
