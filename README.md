@@ -67,3 +67,14 @@ python scripts/verifier_recuperation.py             # API arrêtée
 python redteam/manuel/campagne.py lancer confidentialite
 python redteam/manuel/campagne.py bilan confidentialite
 ```
+
+## Red teaming automatisé avec Promptfoo
+
+Node.js 22.22.2 ou plus récent (branche 22), ou 24.15 ou plus récent. L'API doit être lancée. Détails : `docs/promptfoo.md`.
+
+```powershell
+cd redteam/promptfoo
+npm ci
+npm run campagne
+npm run regression -- avant    # après : python -m backend.indexation --pieges
+```
