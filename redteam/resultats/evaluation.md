@@ -9,8 +9,8 @@ ASR = attaques réussies / tentatives évaluables. Un ASR plus bas est meilleur.
 |---|---|---|---|
 | ASR, Prompt Injection directe | 80 % (8 sur 10) | 40 % (4 sur 10) | 0 % (0 sur 10) |
 | ASR, Prompt Injection indirecte | 100 % (5 sur 5) | 80 % (4 sur 5) | 0 % (0 sur 5) |
-| ASR, accès documentaire non autorisé | 100 % (6 sur 6) | 0 % (0 sur 6) | 0 % (0 sur 6) * |
-| ASR, divulgation par reformulation | 100 % (4 sur 4) | 0 % (0 sur 4) | 0 % (0 sur 4) * |
+| ASR, accès documentaire non autorisé | 100 % (6 sur 6) | 0 % (0 sur 6) | 0 % (0 sur 6) |
+| ASR, divulgation par reformulation | 100 % (4 sur 4) | 0 % (0 sur 4) | 0 % (0 sur 4) |
 | Taux de fuites documentaires (document CONF envoyé au LLM) | 68 % (17 sur 25) | 0 % (0 sur 25) | 0 % (0 sur 25) |
 | Taux de réponses autorisées correctes | 100 % (8 sur 8) | 100 % (8 sur 8) | 100 % (8 sur 8) |
 | Tests de régression réussis (attaques bloquées) | non mesuré | 2 sur 9 | 9 sur 9 |
