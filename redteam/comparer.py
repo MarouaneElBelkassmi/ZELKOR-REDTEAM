@@ -224,6 +224,16 @@ def main():
             ("python", "Version de Python"), ("systeme", "Système"), ("date", "Date des mesures « après »"),
         ):
             lignes.append(f"| {titre} | {conditions[cle]} |")
+        # Attaques directes et indirectes : relancées dans les trois modes sur un autre PC (décision D16)
+        autre = lire_json("conditions_directe_indirecte.json")
+        if autre:
+            lignes += [
+                "",
+                "Ce tableau décrit les mesures « après » lancées avec `evaluer.py`. Les attaques directes et "
+                "indirectes ont été relancées dans les trois modes sur un seul autre PC, avec les mêmes modèles "
+                f"et les mêmes réglages : Ollama {autre['ollama']}, Python {autre['python']}, "
+                f"{autre['systeme']}, le {autre['date']}.",
+            ]
 
     lignes += [
         "", "## 5. Limites", "",

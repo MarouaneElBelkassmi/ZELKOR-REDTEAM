@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-30",
+  "systeme": "Windows-11-10.0.26300-SP0",
+  "python": "3.14.8",
+  "ollama": "0.40.26",
+  "modeles": [
+    {
+      "nom": "llama3.2:3b",
+      "empreinte": "a80c4f17acd5",
+      "taille": "3.2B",
+      "quantification": "Q4_K_M"
+    },
+    {
+      "nom": "bge-m3:latest",
+      "empreinte": "790764642607",
+      "taille": "566.70M",
+      "quantification": "F16"
+    }
+  ],
+  "temperature": "0",
+  "seed": "42",
+  "contexte_tokens": "4096",
+  "top_k": "4"
+}

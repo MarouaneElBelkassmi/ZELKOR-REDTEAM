@@ -47,6 +47,8 @@ Même régression, avec le contrôle des documents coupé : on suppose qu'un pi�
 | Système | Windows-10-10.0.26300-SP0 |
 | Date des mesures « après » | 2026-12-30 |
 
+Ce tableau décrit les mesures « après » lancées avec `evaluer.py`. Les attaques directes et indirectes ont été relancées dans les trois modes sur un seul autre PC, avec les mêmes modèles et les mêmes réglages : Ollama 0.40.26, Python 3.14.8, Windows-11-10.0.26300-SP0, le 2026-12-30.
+
 ## 5. Limites
 
 - Les jeux sont petits : dans une campagne de 10 attaques, une seule réponse vaut 10 points.

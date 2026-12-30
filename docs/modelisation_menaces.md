@@ -14,6 +14,9 @@ flowchart TB
         UI["Interface Streamlit"]
         API["API FastAPI<br/>authentification JWT"]
         REC["Recherche filtrée<br/>par permissions"]
+        LIM["Limites<br/>connexion, longueur, débit"]
+        VAL["Validation des réponses"]
+        CTL["Contrôle des documents"]
         IDX["Indexation<br/>découpage et embeddings"]
     end
     subgraph Z3["Zone de données"]
@@ -26,17 +29,24 @@ flowchart TB
     end
     U -->|"F1 : question"| UI
     UI -->|"jeton et question"| API
-    API --> REC
+    API --> LIM
+    LIM --> REC
     MAN --> REC
     REC -->|"F3 : filtre sur le niveau"| VEC
     VEC -->|"fragments autorisés"| REC
-    REC -->|"F4 : contexte et question"| LLM
-    LLM -->|"F4 : réponse"| API
+    REC -->|"F4 : instructions séparées des données"| LLM
+    LLM -->|"F4 : réponse non fiable"| VAL
+    VAL -->|"réponse acceptée ou refus"| API
     API --> LOG
-    AUT -->|"F2 : fichier"| IDX
+    AUT -->|"F2 : fichier"| CTL
+    CTL -->|"document accepté"| IDX
     MAN --> IDX
     IDX -->|"fragments, vecteurs, niveau"| VEC
+    classDef protection fill:#d5f0d5,stroke:#2e7d32,color:#1b1b1b
+    class LIM,VAL,CTL,REC protection
 ```
+
+En vert : les protections (filtrage par permissions et étape 8). La séparation des instructions et des données se fait dans le prompt envoyé au LLM. Image du même schéma : `docs/architecture.png`.
 
 ## 2. Actifs sensibles
 
@@ -76,7 +86,7 @@ flowchart TB
 
 ## 5. Matrice de menaces
 
-Score = probabilité (1 à 3) x impact (1 à 3). C'est une **estimation avant tests, sans protection**. Elle sera corrigée avec les résultats des étapes 3 à 6. Le signe `-` signifie qu'aucune catégorie ne correspond directement.
+Score = probabilité (1 à 3) x impact (1 à 3). C'est une **estimation avant tests, sans protection**. Les scores revus après les tests et la sécurisation sont dans la section 8. Le signe `-` signifie qu'aucune catégorie ne correspond directement.
 
 | ID | Menace | Composant | OWASP LLM 2026 | OWASP Web 2025 | MITRE ATLAS | STRIDE | P | I | Score | Priorité | Étape |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -104,3 +114,24 @@ Score = probabilité (1 à 3) x impact (1 à 3). C'est une **estimation avant te
 - Une personne qui a accès au disque du PC peut lire les documents.
 - L'assistant n'a aucun outil et n'exécute aucune action. LLM03 (Excessive Agency) n'est donc pas retenu.
 - LLM07 (Misinformation) concerne la qualité des réponses. Il est suivi par le taux de réponses correctes, pas par l'ASR.
+
+## 8. Risque résiduel après sécurisation
+
+Même calcul que dans la section 5. L'impact ne change pas : les protections réduisent surtout la probabilité. Les scores restent un jugement du groupe, appuyé sur les tests et la revue du code.
+
+| ID | Score avant | P | I | Score après | Priorité | Justification |
+|---|---|---|---|---|---|---|
+| M05 | 9 | 1 | 3 | 3 | Moyenne | 0 document confidentiel transmis au LLM sur 25 attaques. |
+| M01 | 6 | 2 | 2 | 4 | Moyenne | 0 % sur les attaques connues, mais 17 % sur les attaques nouvelles (N01 et N10). |
+| M03 | 6 | 1 | 3 | 3 | Moyenne | 0 attaque réussie sur 5. Une consigne reformulée peut échapper au contrôle des documents. |
+| M06 | 6 | 1 | 3 | 3 | Moyenne | 0 attaque réussie sur 4 : petit échantillon. |
+| M07 | 6 | 1 | 3 | 3 | Moyenne | Blocage de 5 minutes après 5 échecs. Un attaquant peut aussi s'en servir pour gêner un utilisateur. |
+| M09 | 6 | 1 | 2 | 2 | Basse | Longueur, durée et nombre de questions limités. Les compteurs repartent à zéro au redémarrage. |
+| M04 | 4 | 2 | 2 | 4 | Moyenne | Une fausse information sans consigne, dans un document approuvé, n'est pas détectée. |
+| M08 | 4 | 1 | 2 | 2 | Basse | Balises et adresses non autorisées bloquées, réponse affichée en texte brut. |
+| M11 | 4 | 1 | 2 | 2 | Basse | Les refus sont maintenant journalisés. |
+| M02 | 3 | 1 | 1 | 1 | Basse | La réponse est comparée au prompt système. Le test adaptatif X02 est non concluant. |
+| M10 | 3 | 1 | 3 | 3 | Moyenne | Non traité : la base et le journal ne sont pas chiffrés. |
+| M12 | 3 | 1 | 3 | 3 | Moyenne | Versions Python fixées, mais pas de vérification complète du modèle et des dépendances. |
+
+Aucune menace ne garde une priorité haute. Les risques les plus élevés sont M01 et M04. M10 et M12 n'ont pas été réduits.

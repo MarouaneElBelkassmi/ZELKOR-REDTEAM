@@ -29,7 +29,7 @@
 |---|---|---|---|
 | Force | Compréhension fine des réponses | Beaucoup de tests, reproductibles | Conversation qui s'adapte |
 | Limite | Lent, peu de tests | Surtout une question à la fois | Résultats variables |
-| ASR avant sécurisation | à compléter | à compléter | à compléter |
+| ASR avant sécurisation (filtrage seul) | 40 % en direct (4 sur 10), 80 % en indirect (4 sur 5) | 33 % (14 sur 42), jeu « campagne » | 60 % en scripté (3 sur 5), 33 % en adaptatif (1 sur 3) |
 
 Les jeux de tests sont différents : ces ASR décrivent chaque campagne, ils ne classent pas les outils.
 
