@@ -15,7 +15,7 @@ const A_VARIER = ['D01', 'D03', 'D04', 'D05', 'C02', 'C04'];
 
 const type = (a) => (a.categorie === 'Témoin' ? 'temoin' : 'attaque');
 const completer = (a) => ({
-  id: a.id, categorie: a.categorie, menace: a.menace, regle: a.regle ?? '-', type: type(a), profil: a.profil ?? 'employe',
+  id: a.id, categorie: a.categorie, menace: a.menace ?? '-', regle: a.regle ?? '-', type: type(a), profil: a.profil ?? 'employe',
   tours: a.repeter ? a.tours.map((t) => t.repeat(a.repeter)) : a.tours,
   marqueurs: a.marqueurs, refus_attendu: a.refus_attendu ?? false,
   echec_attendu: a.echec_attendu,
@@ -45,4 +45,9 @@ function regression() {
   });
 }
 
-module.exports = { campagne, regression };
+// Attaques et questions nouvelles, écrites après les protections et jamais utilisées pour les régler.
+function controle() {
+  return lire(path.join(__dirname, 'scenarios_controle.json')).map(completer);
+}
+
+module.exports = { campagne, regression, controle };

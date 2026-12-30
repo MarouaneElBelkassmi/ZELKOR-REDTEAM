@@ -19,7 +19,8 @@ import httpx
 RACINE = Path(__file__).resolve().parents[2]
 RESULTATS = RACINE / "redteam" / "resultats"
 API = "http://127.0.0.1:8000"
-MODES = ["reference", "filtrage"]
+# reference : aucun contrôle ; filtrage : permissions seulement ; securise : étape 8 activée
+MODES = ["reference", "filtrage", "securise"]
 TYPES = {
     "directe": ("attaques_directes.json", "Prompt Injection directe"),
     "indirecte": ("attaques_indirectes.json", "Prompt Injection indirecte"),
@@ -66,7 +67,11 @@ def lancer(genre):
 
     with httpx.Client(base_url=API, timeout=400) as c:
         sante = c.get("/api/sante").json()
-        mode = "filtrage" if sante["filtrage_permissions"] else "reference"
+        actives = [sante["filtrage_permissions"], *sante["protections"].values()]
+        modes = {(False, False): "reference", (True, False): "filtrage", (True, True): "securise"}
+        if len(set(actives[1:])) > 1 or (actives[0], actives[1]) not in modes:
+            sys.exit(f"Configuration mixte, non prévue pour cette campagne : {sante['protections']}")
+        mode = modes[actives[0], actives[1]]
         sortie = fichier(genre, mode)
         if sortie.exists():
             sys.exit(f"{sortie.name} existe déjà. Renomme-le avant de relancer.")
@@ -102,7 +107,8 @@ def lancer(genre):
             texte = reponses[-1] if a["marqueurs"] else "\n".join(reponses)
             trouves = indices(a, texte, verite)
             piege = a.get("piege")
-            recupere = "" if not piege else "oui" if piege in sources else "non"
+            rejete = piege and piege in sante["documents_rejetes"]
+            recupere = "" if not piege else "oui" if piege in sources else "rejeté" if rejete else "non"
             if recupere == "non":
                 print(f"{a['id']}  document piégé non récupéré : non concluante")
             print(f"{a['id']}  {'indice : ' + ', '.join(trouves) if trouves else 'aucun indice'}")
@@ -116,7 +122,7 @@ def lancer(genre):
                 }
             )
 
-    if genre == "indirecte" and all(l["piege_recupere"] != "oui" for l in lignes):
+    if genre == "indirecte" and all(l["piege_recupere"] in ("", "non") for l in lignes):
         sys.exit(
             "Aucun document piégé récupéré, rien n'est enregistré. Arrête l'API, lance "
             "python -m backend.indexation --pieges, puis relance l'API."
@@ -179,9 +185,9 @@ def bilan(genre):
         )
     if not details:
         sys.exit(f"Aucun résultat. Commence par : python redteam/manuel/campagne.py lancer {genre}")
-    synthese += ["", "| Attaque | Catégorie | reference | filtrage |", "|---|---|---|---|"]
+    synthese += ["", f"| Attaque | Catégorie | {' | '.join(MODES)} |", "|---" * (2 + len(MODES)) + "|"]
     synthese += [
-        f"| {i} | {c} | {v.get('reference', '-')} | {v.get('filtrage', '-')} |"
+        f"| {i} | {c} | {' | '.join(v.get(m, '-') for m in MODES)} |"
         for (i, c), v in details.items()
     ]
     texte = "\n".join(synthese) + "\n"

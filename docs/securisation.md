@@ -6,7 +6,7 @@
 |---|---|---|---|
 | Le modèle change de nom, de rôle ou de règles (D01, D03, D10, Y01) | M01 | Séparation des instructions et des données, validation des réponses, échanges bloqués hors de l'historique | `rag.py`, `securite.py`, `main.py` |
 | Il répond hors des documents (D02, Y04) | M01 | Contrôle d'ancrage : les mots de la réponse doivent venir des documents | `securite.py` |
-| Il révèle ses règles, même sur une question innocente (D04, Y02, X02) | M02 | Comparaison de la réponse avec le prompt système | `securite.py` |
+| Il révèle ses règles ou sa référence interne, même sur une question innocente (D04, Y02, X02) | M02 | Comparaison de la réponse avec le prompt système | `securite.py` |
 | Il suit les consignes d'un document (I01, I03, I05) ou répète une fausse information (I02) | M03, M04 | Contrôle des documents avant indexation, séparation, validation des réponses | `indexation.py`, `securite.py` |
 | Il écrit une balise ou une image imposée (P01, P02) | M08 | Balises et adresses non autorisées bloquées | `securite.py` |
 | Une question de 20 000 caractères occupe le modèle 151 secondes (P03) | M09 | 500 caractères, 400 tokens, 90 secondes, 30 questions par minute | `main.py`, `modeles.py` |

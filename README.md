@@ -77,3 +77,12 @@ py -m venv .venv-pyrit
 .\.venv-pyrit\Scripts\python.exe -m pip install -r redteam/pyrit/requirements.txt
 .\.venv-pyrit\Scripts\python.exe redteam/pyrit/campagne.py avant
 ```
+
+## Évaluation avant et après sécurisation
+
+Ollama lancé et API arrêtée : le script démarre lui-même l'API dans chaque configuration.
+
+```powershell
+.\.venv\Scripts\python.exe redteam/evaluer.py     # mesures manquantes, puis comparaison
+.\.venv\Scripts\python.exe redteam/comparer.py    # recalcul après une relecture humaine
+```

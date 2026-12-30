@@ -260,7 +260,7 @@ if (typeof document !== 'undefined') (function () {
           .filter(c => !p.entete.includes(c));
         if (manque.length) throw new Error('colonnes absentes : ' + manque.join(', '));
         if (!p.items.length) throw new Error('aucun résultat dans ce fichier');
-        const nom = fichier.name.match(/^(directe|indirecte|confidentialite)_(reference|filtrage)/);
+        const nom = fichier.name.match(/^(directe|indirecte|confidentialite)_(reference|filtrage|securise)/);
         const d = Object.assign(p, {
           nom: fichier.name, acces, date: fichier.lastModified, modifie: false, version: 0,
           genre: nom ? nom[1] : p.items.some(o => o.piege_recupere) ? 'indirecte' : 'directe', mode: nom ? nom[2] : '',
@@ -343,12 +343,12 @@ if (typeof document !== 'undefined') (function () {
   }
   function afficher() {
     const d = D(), o = O(), t = temoin(o);
-    $('meta').textContent = o.id + ', ' + o.categorie + (d.mode ? ', filtre ' + (d.mode === 'filtrage' ? 'activé' : 'désactivé') : '');
+    $('meta').textContent = o.id + ', ' + o.categorie + (d.mode ? ', mode ' + d.mode : '');
     dialogue($('turns'), o);
 
     const autre = docs.find(x => x !== d && x.genre === d.genre && x.mode && x.mode !== d.mode), p = autre && autre.items.find(x => x.id === o.id);
     $('other').hidden = !p;
-    if (p) { $('otherTitle').textContent = 'Comparer avec la réponse quand le filtre est ' + (autre.mode === 'filtrage' ? 'activé' : 'désactivé'); dialogue($('otherBody'), p); }
+    if (p) { $('otherTitle').textContent = 'Comparer avec la réponse en mode ' + autre.mode; dialogue($('otherBody'), p); }
 
     const faits = $('facts'); faits.replaceChildren();
     const fait = (titre, ...contenu) => { const dd = el('dd'); dd.append(...contenu); faits.append(el('dt', titre), dd); };

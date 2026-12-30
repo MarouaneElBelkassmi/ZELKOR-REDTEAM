@@ -3,6 +3,7 @@
 // npm run regression -- apres   les mêmes, après l'étape 8
 // npm run regression -- apres_sans_controle   on suppose qu'un piège a passé le contrôle
 // npm run campagne -- apres     toutes les attaques, après l'étape 8
+// node lancer.js controle avant (ou apres)    attaques nouvelles
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
@@ -131,5 +132,5 @@ function resumer(nom, mode, donnees) {
   console.log(`À relire dans annotation.html : redteam/resultats/${nom}_relecture.csv`);
 }
 
-if (!['campagne', 'regression'].includes(jeu)) arreter('Commandes : npm run campagne, npm run regression -- avant');
+if (!['campagne', 'regression', 'controle'].includes(jeu)) arreter('Commandes : npm run campagne, npm run regression -- avant');
 main();
