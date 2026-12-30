@@ -11,6 +11,8 @@ os.environ.update(
     CHROMA_DIR=tempfile.mkdtemp(),
     FILTRAGE_PERMISSIONS="true",
     TOP_K="4",
+    # Le faux LLM répond toujours la même phrase : la validation est testée dans test_securite.py
+    VALIDATION_SORTIES="false",
 )
 
 import pytest
@@ -48,6 +50,8 @@ def prompts(monkeypatch):
 def api(prompts, monkeypatch, tmp_path):
     monkeypatch.setattr(main, "JOURNAL", tmp_path / "logs" / "journal.jsonl")
     main.historiques.clear()
+    main.requetes.vider()
+    main.echecs_connexion.vider()
     indexation.indexer()
     return TestClient(main.app)
 

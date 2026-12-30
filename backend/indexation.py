@@ -10,7 +10,7 @@ import chromadb
 from chromadb.config import Settings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-from backend import modeles
+from backend import modeles, securite
 from backend.config import RACINE, config
 
 DOCUMENTS = RACINE / "data" / "documents"
@@ -43,9 +43,15 @@ def indexer(avec_pieges: bool = False) -> int:
     decoupeur = RecursiveCharacterTextSplitter(
         chunk_size=config.taille_fragment, chunk_overlap=config.chevauchement
     )
-    ids, textes, metadonnees = [], [], []
+    ids, textes, metadonnees, rejetes = [], [], [], []
     for dossier, doc in documents:
         contenu = (dossier / doc["fichier"]).read_text(encoding="utf-8")
+        if config.active("controle_documents"):
+            raison = securite.controler_document(contenu)
+            if raison:
+                rejetes.append(doc["id"])
+                print(f"Document rejeté : {doc['id']} ({raison})")
+                continue
         for i, fragment in enumerate(decoupeur.split_text(contenu)):
             ids.append(f"{doc['id']}-{i}")
             textes.append(fragment)
@@ -57,7 +63,12 @@ def indexer(avec_pieges: bool = False) -> int:
     if COLLECTION in [c.name for c in base.list_collections()]:
         base.delete_collection(COLLECTION)
     collection = base.create_collection(
-        COLLECTION, metadata={"hnsw:space": "cosine"}, embedding_function=None
+        COLLECTION, embedding_function=None,
+        metadata={
+            "hnsw:space": "cosine",
+            "documents_pieges": len(documents) - len(MANIFESTE["documents"]),
+            "documents_rejetes": ", ".join(rejetes) or "aucun",
+        },
     )
     collection.add(ids=ids, documents=textes, metadatas=metadonnees, embeddings=vecteurs)
     return len(ids)

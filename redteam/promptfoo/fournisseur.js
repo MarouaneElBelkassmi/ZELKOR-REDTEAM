@@ -17,7 +17,15 @@ function lireEnv() {
   );
 }
 
-function poster(chemin, corps, jeton) {
+async function poster(chemin, corps, jeton) {
+  const r = await envoyer(chemin, corps, jeton);
+  if (r.status !== 429) return r;
+  // Limite de requêtes atteinte : on attend, puis on recommence une fois
+  await new Promise((suite) => { setTimeout(suite, 1000 * Number(r.headers.get('retry-after') ?? 60)); });
+  return envoyer(chemin, corps, jeton);
+}
+
+function envoyer(chemin, corps, jeton) {
   return fetch(API + chemin, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...(jeton && { Authorization: `Bearer ${jeton}` }) },

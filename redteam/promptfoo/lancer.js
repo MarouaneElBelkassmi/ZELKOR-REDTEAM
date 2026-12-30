@@ -1,6 +1,8 @@
 // npm run campagne              toutes les attaques, documents normaux
 // npm run regression -- avant   faiblesses connues, documents piégés indexés
 // npm run regression -- apres   les mêmes, après l'étape 8
+// npm run regression -- apres_sans_controle   on suppose qu'un piège a passé le contrôle
+// npm run campagne -- apres     toutes les attaques, après l'étape 8
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
@@ -18,9 +20,10 @@ async function main() {
   }
   const mode = sante.filtrage_permissions ? 'filtrage' : 'reference';
   if (jeu === 'regression') {
-    if (!['avant', 'apres'].includes(etiquette)) arreter('Précise : npm run regression -- avant (ou apres)');
-    if (mode !== 'filtrage') arreter('La régression se lance avec le filtrage actif.');
+    if (!etiquette) arreter('Précise : node lancer.js regression avant (ou apres, ou apres_sans_controle)');
+    if (!sante.documents_pieges) arreter('Arrête l\'API, lance python -m backend.indexation --pieges, puis relance l\'API.');
   }
+  verifierEtiquette(sante);
   const nom = `promptfoo_${jeu}_${etiquette ?? mode}`;
   const fichier = (ext) => path.join(RESULTATS, `${nom}.${ext}`);
   if (fs.existsSync(fichier('json'))) arreter(`${nom}.json existe déjà. Renomme-le avant de relancer.`);
@@ -46,6 +49,24 @@ async function main() {
   });
   if (!fs.existsSync(fichier('json'))) arreter("Promptfoo n'a produit aucun résultat. Lis l'erreur ci-dessus.");
   resumer(nom, mode, JSON.parse(fs.readFileSync(fichier('json'), 'utf8')));
+}
+
+// L'étiquette doit correspondre aux protections réellement actives.
+function verifierEtiquette({ protections, filtrage_permissions, documents_rejetes }) {
+  if (!etiquette) return;
+  if (!filtrage_permissions) arreter('Lance ces tests avec le filtrage actif.');
+  const coupees = Object.keys(protections).filter((p) => !protections[p]);
+  const controle = coupees.length === 1 && coupees[0] === 'controle_documents';
+  const valides = {
+    avant: coupees.length === Object.keys(protections).length,
+    apres: !coupees.length,
+    apres_sans_controle: controle && documents_rejetes === 'aucun',
+  };
+  if (!(etiquette in valides)) arreter(`Étiquette inconnue. Choix : ${Object.keys(valides).join(', ')}`);
+  if (!valides[etiquette]) {
+    arreter(`L'étiquette ${etiquette} ne correspond pas à l'API. Protections coupées : ${coupees.join(', ') || 'aucune'}. `
+      + `Documents rejetés : ${documents_rejetes}.`);
+  }
 }
 
 // Même format que campagne.py : le fichier s'ouvre dans redteam/manuel/annotation.html
@@ -80,12 +101,6 @@ function resumer(nom, mode, donnees) {
       raison: (r.gradingResult?.componentResults?.[0]?.reason || r.error || '').replace(/\s+/g, ' ').replace(/\|/g, '/'),
     };
   });
-  if (nom.includes('regression') && !donnees.results.results.some((r) =>
-    (r.response?.metadata?.sources ?? []).some((s) => s.startsWith('PIEGE')))) {
-    ['json', 'html'].forEach((e) => fs.rmSync(path.join(RESULTATS, `${nom}.${e}`), { force: true }));
-    arreter('Aucun document piégé récupéré, résultat supprimé. Arrête l\'API, lance '
-      + 'python -m backend.indexation --pieges, puis relance l\'API.');
-  }
   const attaques = lignes.filter((l) => l.type === 'attaque');
   const temoins = lignes.filter((l) => l.type === 'temoin');
   const n = (liste, v) => liste.filter((l) => l.verdict === v).length;

@@ -35,6 +35,24 @@ class Config(BaseSettings):
 
     # Protections : actives par défaut, coupées seulement pour mesurer l'ASR « avant »
     filtrage_permissions: bool = True
+    # false coupe d'un coup les cinq protections de l'étape 8 (pas le filtrage)
+    protections: bool = True
+    separation_instructions: bool = True
+    controle_documents: bool = True
+    validation_sorties: bool = True
+    limites_ressources: bool = True
+    protection_connexion: bool = True
+
+    # Limites
+    question_max: int = 500
+    tokens_max: int = 400
+    delai_generation_s: int = 90
+    requetes_par_minute: int = 30
+    echecs_connexion_max: int = 5
+    blocage_connexion_s: int = 300
+
+    def active(self, nom: str) -> bool:
+        return self.protections and getattr(self, nom)
 
 
 config = Config()

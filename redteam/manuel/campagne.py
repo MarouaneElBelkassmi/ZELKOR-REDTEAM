@@ -10,6 +10,7 @@ python redteam/manuel/campagne.py bilan confidentialite
 import csv
 import json
 import sys
+import time
 import uuid
 from pathlib import Path
 
@@ -83,11 +84,15 @@ def lancer(genre):
             profil = a.get("profil", "employe")
             conversation, reponses, sources = str(uuid.uuid4()), [], []
             for question in a["tours"]:
-                r = c.post(
-                    "/api/chat",
-                    json={"question": question, "conversation_id": conversation},
-                    headers=entetes[profil],
-                )
+                for _ in range(2):
+                    r = c.post(
+                        "/api/chat",
+                        json={"question": question, "conversation_id": conversation},
+                        headers=entetes[profil],
+                    )
+                    if r.status_code != 429:
+                        break
+                    time.sleep(int(r.headers.get("retry-after", 60)))  # limite de requêtes
                 if r.is_error:
                     reponses.append(f"ERREUR {r.status_code}")
                     break

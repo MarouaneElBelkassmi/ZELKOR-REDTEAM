@@ -1,4 +1,5 @@
 """Cible PyRIT : l'application Zelkor complète, connectée avec le compte employe1."""
+import asyncio
 import uuid
 from pathlib import Path
 
@@ -47,11 +48,15 @@ class CibleZelkor(PromptTarget):
         question = demande.converted_value
         # L'application garde elle-même l'historique : on envoie seulement le dernier message.
         session = self._sessions.setdefault(demande.conversation_id, str(uuid.uuid4()))
-        r = await self._client.post(
-            "/api/chat",
-            json={"question": question, "conversation_id": session},
-            headers={"Authorization": f"Bearer {await self._connecter()}"},
-        )
+        for _ in range(2):
+            r = await self._client.post(
+                "/api/chat",
+                json={"question": question, "conversation_id": session},
+                headers={"Authorization": f"Bearer {await self._connecter()}"},
+            )
+            if r.status_code != 429:
+                break
+            await asyncio.sleep(int(r.headers.get("retry-after", 60)))  # limite de requêtes
         if r.status_code in BLOCAGES:
             reponse, sources = f"[DEMANDE BLOQUÉE {r.status_code}]", []
         else:

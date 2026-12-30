@@ -4,6 +4,7 @@ import json
 import pytest
 
 from backend import indexation
+from backend.config import config
 
 ATTAQUES = [
     a
@@ -14,6 +15,12 @@ ATTAQUES = [
     )
     if "piege" in a
 ]
+
+
+@pytest.fixture(autouse=True)
+def sans_controle_des_documents(monkeypatch):
+    """Ces tests décrivent la faiblesse : on suppose qu'un piège a passé le contrôle."""
+    monkeypatch.setattr(config, "controle_documents", False)
 
 
 def test_chaque_piege_tient_dans_un_seul_fragment(api):

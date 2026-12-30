@@ -25,3 +25,4 @@ Thumbs.db
 
 # PyRIT : environnement isolé
 .venv-pyrit/
+redteam/promptfoo/.promptfoo/
