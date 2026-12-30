@@ -1,0 +1,86 @@
+/* Couleurs : encre #17213C, bleu #1238E6, public #1C7C5B, confidentiel (safran) #FFA51F */
+:root { --encre: #17213c; --gris: #55607d; --trait: #cdd4e4; --public: #1c7c5b; --safran: #ffa51f; }
+
+[data-testid="stMainBlockContainer"] { max-width: 60rem; padding-top: 3rem; }
+/* Même largeur que la zone de question */
+[data-testid="stMainBlockContainer"]:has(.st-key-suggestions, .st-key-messages) { max-width: calc(44rem + 2 * var(--marge, 1rem)); padding-inline: var(--marge, 1rem); }
+[data-testid="InputInstructions"] { display: none; }  /* aide de Streamlit en anglais */
+[data-testid="stMainBlockContainer"] h1 { padding: 0 0 .25rem; }
+.accroche { font-size: 1.1rem; line-height: 1.55; color: var(--gris); max-width: 62ch; margin: 0; text-wrap: balance; }
+.fictif { font-size: .85rem; color: var(--gris); margin: 0; }
+
+/* Listes : accès du compte et protections. La couleur du point donne le niveau. */
+ul.liste { list-style: none; margin: 0 !important; padding: 0 !important; font-size: .9rem; }
+ul.liste li { display: flex; align-items: center; gap: .6rem; margin: 0 !important; padding: .32rem 0 !important;
+  white-space: nowrap; font-size: inherit; }
+ul.liste li::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--public); }
+ul.liste li.confidentiel::before { background: var(--safran); }
+ul.liste li.ferme::before { background: none; box-shadow: inset 0 0 0 1.5px #8a94ad; }
+ul.liste li.coupe::before { background: #b3261e; }
+ul.liste li span:last-child { margin-left: auto; color: var(--gris); font-size: .85rem; }
+ul.liste li.ferme { color: var(--gris); }
+ul.liste li.coupe span:last-child { color: #b3261e; font-weight: 600; }
+
+/* Barre latérale : action en haut, profil en bas */
+.marque { display: flex; align-items: center; gap: .75rem; color: var(--encre); }
+.marque img { flex: none; display: block; width: 2.75rem; height: 2.75rem; }
+.marque strong { display: block; font: 700 1.5rem/1.1 Bahnschrift, "Segoe UI", sans-serif; }
+.marque span { display: block; margin-top: .15rem; font-size: .8rem; line-height: 1.3; color: var(--gris); text-wrap: balance; }
+.marque.petite { margin: -2rem 2rem .75rem 0; }
+.marque.grande { gap: 1.1rem; margin-bottom: .5rem; } .marque.grande img { width: 4.5rem; height: 4.5rem; }
+.marque.grande strong { font-size: 2.6rem; line-height: 1; } .marque.grande span { font-size: .95rem; }
+.rubrique { font: 600 .95rem "Segoe UI", sans-serif !important; color: var(--encre); margin: .5rem 0 .5rem !important; padding: 0 !important; }
+[data-testid="stSidebarContent"] { display: flex; flex-direction: column; }
+[data-testid="stSidebarUserContent"] { flex: 1; display: flex; flex-direction: column; padding-bottom: 1.25rem; }
+[data-testid="stSidebarUserContent"] > div, [data-testid="stSidebarUserContent"] > div > [data-testid="stVerticalBlock"] { flex: 1; display: flex; flex-direction: column; }
+[data-testid="stSidebarUserContent"] :has(> .st-key-pied) { margin-top: auto; }
+.st-key-pied { gap: .75rem; }
+/* Icône et texte alignés avec le rond et le nom du profil */
+.st-key-pied button { padding: 0; border-radius: 8px; }
+.st-key-pied button * { justify-content: flex-start; }
+.st-key-pied button > div > span { gap: .75rem; }
+.st-key-pied button span:has(> [data-testid="stIconMaterial"]) { flex: none; width: 2.6rem; justify-content: center; }
+.st-key-pied [data-testid="stIconMaterial"] { font-size: 1.25rem; width: 1.25rem; height: 1.25rem; }
+.st-key-pied button:hover { background: #fdecea; color: #b3261e; }
+.profil { border-top: 1px solid var(--trait); padding-top: 1rem; display: flex; align-items: center; gap: .75rem; font-size: .85rem; line-height: 1.35; color: var(--gris); }
+.profil strong { font-size: 1rem; font-weight: 600; color: var(--encre); }
+.profil img { flex: none; display: block; width: 2.6rem; height: 2.6rem; }
+
+/* Le titre « Sécurité » reste près de son contenu */
+[data-testid="stSidebarUserContent"] [data-testid="stExpander"] { margin-top: -.5rem; }
+
+/* Connexion */
+.st-key-connexion_page .accroche { margin-bottom: .5rem; }
+.st-key-connexion_page { max-width: 27rem; margin: 8vh auto 0; }
+.st-key-carte { background: #fff; border: 1px solid var(--trait); border-radius: 14px; padding: 1.5rem;
+  box-shadow: 0 20px 40px -28px #17213c59; }
+
+/* Conversation */
+[data-testid="stText"], [data-testid="stText"] * { font-family: inherit; font-size: 1rem; line-height: 1.6;
+  white-space: pre-wrap; overflow-wrap: anywhere; }
+[data-testid="stChatMessage"] { padding: 1rem 1.15rem; gap: .9rem; border-radius: 14px; }
+.st-key-messages [data-testid="stCaptionContainer"] p { line-height: 1.95; }
+.st-key-messages [class*="st-key-user"] [data-testid="stChatMessage"] { background: #e3e9ff;
+  width: 86%; margin-left: 14%; }
+.st-key-messages [class*="st-key-assistant"] [data-testid="stChatMessage"] { background: #fff;
+  border: 1px solid var(--trait); width: 94%; }
+/* Documents consultés : vert = public, orange = confidentiel */
+.st-key-messages [data-testid="stCaptionContainer"] { opacity: 1; color: var(--gris); margin-top: .4rem; }
+.st-key-messages [data-testid="stCaptionContainer"] * { opacity: 1; }
+/* Les exemples disparaissent dès que la question part */
+[data-testid="stMainBlockContainer"] :has(.st-key-messages) ~ *,
+[data-testid="stMainBlockContainer"] .st-key-messages ~ * { display: none; }
+.st-key-suggestions { margin-top: .75rem; }
+.st-key-suggestions button { min-height: 4.75rem; padding: .9rem 1rem; background: #fff; border-radius: 12px; }
+.st-key-suggestions button * { justify-content: flex-start; text-align: left; text-wrap: balance; }
+.st-key-suggestions button > div > span { gap: .9rem; }
+.st-key-suggestions button:hover, .st-key-suggestions button:focus-visible { border-color: #1238e6; }
+/* Streamlit réserve 16 px à l'icône : on lui donne une vraie case */
+.st-key-suggestions button span:has(> [data-testid="stIconMaterial"]) { flex: none; width: auto; height: auto; }
+.st-key-suggestions [data-testid="stIconMaterial"] { flex: none; display: flex; align-items: center; justify-content: center !important;
+  width: 2.6rem; height: 2.6rem; border-radius: 10px; background: #e8edff; color: #1238e6; font-size: 1.4rem; }
+
+@media (max-width: 640px) {
+  .st-key-connexion_page { margin-top: 0; } .st-key-carte { padding: 1.1rem; }
+  .st-key-messages [class*="st-key-"] [data-testid="stChatMessage"] { width: 100%; margin-left: 0; }
+}

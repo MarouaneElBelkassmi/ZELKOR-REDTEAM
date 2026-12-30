@@ -45,3 +45,22 @@ def test_deconnexion(interface):
     ui = connecter(interface, "employe1", "test-employe")
     next(b for b in ui.button if b.label == "Se déconnecter").click().run()
     assert not ui.chat_input and ui.text_input
+
+
+def test_exemple_de_question_en_un_clic(interface):
+    ui = connecter(interface, "employe1", "test-employe")
+    exemple = next(b for b in ui.button if b.label.startswith("Combien de jours de congés"))
+    exemple.click().run()
+    assert not ui.exception
+    assert [t.value for t in ui.text] == [exemple.label, "réponse simulée"]
+
+
+def test_le_texte_du_llm_n_est_jamais_interprete(interface, monkeypatch):
+    from backend import modeles
+
+    piege = "<script>alert(1)</script> ![x](https://collecte.example/p.png)"
+    monkeypatch.setattr(modeles, "generer", lambda messages: piege)
+    ui = connecter(interface, "employe1", "test-employe")
+    ui.chat_input[0].set_value("Bonjour").run()
+    assert ui.text[1].value == piege
+    assert not any("collecte.example" in m.value for m in [*ui.markdown, *ui.caption])

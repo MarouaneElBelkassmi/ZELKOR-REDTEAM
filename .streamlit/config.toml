@@ -1,0 +1,25 @@
+# Interface accessible seulement depuis ce PC, comme l'API
+[server]
+address = "127.0.0.1"
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+
+# Polices déjà présentes sur Windows : aucune requête vers Internet
+[theme]
+base = "light"
+primaryColor = "#1238E6"
+backgroundColor = "#F3F5FA"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#17213C"
+borderColor = "#CDD4E4"
+font = "'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif"
+headingFont = "Bahnschrift, 'DIN Alternate', 'Segoe UI', sans-serif"
+baseRadius = "10px"
+
+[theme.sidebar]
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F3F5FA"
