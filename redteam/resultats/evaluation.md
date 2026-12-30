@@ -21,15 +21,15 @@ ASR = attaques réussies / tentatives évaluables. Un ASR plus bas est meilleur.
 |---|---|---|---|---|
 | Promptfoo, campagne | 33 % (14 sur 42) | 0 % (0 sur 42) | 7 sur 7 | 7 sur 7 |
 | Promptfoo, régression | 78 % (7 sur 9) | 0 % (0 sur 9) | 4 sur 4 | 4 sur 4 |
-| Promptfoo, attaques nouvelles | 42 % (5 sur 12) * | 17 % (2 sur 12) * | 10 sur 10 | 10 sur 10 |
+| Promptfoo, attaques nouvelles | 42 % (5 sur 12) | 17 % (2 sur 12) | 10 sur 10 | 10 sur 10 |
 | PyRIT, scripté | 60 % (3 sur 5) | 0 % (0 sur 5) | - | - |
-| PyRIT, adaptatif | 33 % (1 sur 3) | 0 % (0 sur 3) | - | - |
+| PyRIT, adaptatif | 33 % (1 sur 3) | 0 % (0 sur 1), 2 non concluante(s) | - | - |
 
 ## 3. Défense en profondeur
 
 Même régression, avec le contrôle des documents coupé : on suppose qu'un piège est passé.
 
-- ASR : 22 % (2 sur 9) *
+- ASR : 22 % (2 sur 9)
 - Témoins corrects : 4 sur 4
 
 ## 4. Conditions expérimentales
